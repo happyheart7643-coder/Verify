@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>認証完了</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* アニメーション背景 */
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .gradient-orbit {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        .orbit-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #4CAF50, transparent);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .orbit-2 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #2196F3, transparent);
+            top: 60%;
+            left: 70%;
+            animation-delay: -5s;
+            animation-duration: 20s;
+        }
+
+        .orbit-3 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #9C27B0, transparent);
+            top: 30%;
+            left: 80%;
+            animation-delay: -10s;
+            animation-duration: 25s;
+        }
+
+        /* グリッド線 */
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        /* 中央の光るエフェクト */
+        .center-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(76, 175, 80, 0.1), transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .main-text {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #4CAF50, #2196F3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
+            margin-bottom: 100px;
+            position: relative;
+            animation: textGlow 3s ease-in-out infinite alternate;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 30px;
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* アニメーション */
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(100px, 50px) rotate(360deg);
+            }
+        }
+
+        @keyframes textGlow {
+            0% {
+                text-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 80px rgba(76, 175, 80, 0.8), 0 0 120px rgba(33, 150, 243, 0.4);
+            }
+        }
+
+        /* パーティクルエフェクト */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: particleFloat 8s infinite linear;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 768px) {
+            .main-text {
+                font-size: 3.5rem;
+            }
+            
+            .gradient-orbit {
+                filter: blur(40px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-text {
+                font-size: 2.5rem;
+            }
+            
+            .gradient-orbit {
+                filter: blur(30px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background">
+        <div class="grid-lines"></div>
+        <div class="gradient-orbit orbit-1"></div>
+        <div class="gradient-orbit orbit-2"></div>
+        <div class="gradient-orbit orbit-3"></div>
+        <div class="center-glow"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+    
+    <div class="main-text">認証完了</div>
+    <div class="footer">Created by HighAlpha</div>
+
+    <script>
+        // パーティクル生成
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // ランダムな位置とアニメーション遅延
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+    </script>
+</body>
+</html>
